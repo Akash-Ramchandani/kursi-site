@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kursi &amp; Co. · Chairs for homes, cafés and offices</title>
+<meta name="description" content="Solid wood, hand-woven cane and honest upholstery. Chairs for your home, and in bulk for cafés, hotels and offices.">
+<meta name="theme-color" content="#F5F1EA">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css">
+<link rel="stylesheet" href="vendor/photoswipe.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/icons.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/swiper-bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script defer src="vendor/alpine.min.js"></script>
+</head>
+<body x-data="kursi()" :class="menuOpen && 'overflow-hidden lg:overflow-auto'">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white" @click.prevent="$refs.main.focus()">Skip to content</a>
+
+<!-- ============ announcement ============ -->
+<div class="bg-forest px-4 py-2.5 text-center text-[13px] text-[#E6EEE9]">
+  Trade buyers: prices drop from 10 chairs.
+  <a href="#/quote" class="font-semibold text-white underline underline-offset-4 hover:text-gold">Ask for a wholesale quote</a>
+</div>
+
+<!-- ============ header ============ -->
+<header class="sticky top-0 z-30 border-b border-line bg-linen/90 backdrop-blur-md">
+  <div class="wrap flex items-center justify-between gap-4 py-3.5">
+    <a href="#/" class="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink" aria-label="Kursi and Co. home">Kursi <span class="text-brass">&amp;</span> Co.</a>
+
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Main">
+      <a href="#/chairs" class="navlink" :class="(is('chairs') || is('chair')) && 'navlink-on'">Shop chairs</a>
+      <a href="#/trade" class="navlink" :class="(is('trade') || is('quote')) && 'navlink-on'">Trade &amp; bulk</a>
+      <a href="#/showroom" class="navlink" :class="is('showroom') && 'navlink-on'">Showroom</a>
+      <a href="#/about" class="navlink" :class="is('about') && 'navlink-on'">About</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div role="group" aria-label="Price view" class="hidden rounded-full border border-line bg-white p-1 sm:flex">
+        <button type="button" class="rounded-full px-3.5 py-2 text-sm font-medium transition-colors" :class="trade ? 'text-ink' : 'bg-ink text-white'" :aria-pressed="!trade" @click="setMode('retail')">Retail</button>
+        <button type="button" class="rounded-full px-3.5 py-2 text-sm font-medium transition-colors" :class="trade ? 'bg-forest text-white' : 'text-ink'" :aria-pressed="trade" @click="setMode('trade')">Trade</button>
+      </div>
+      <a href="#/compare" x-show="compare.length" x-cloak class="relative hidden size-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-ink sm:grid" :aria-label="'Compare, ' + compare.length + ' chairs'">
+        <span x-html="icon('columns-3')"></span>
+        <span class="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-forest text-[11px] font-semibold text-white" x-text="compare.length"></span>
+      </a>
+      <a href="#/enquiry" class="relative grid size-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-ink" :aria-label="'Enquiry list, ' + enquiryCount + ' chairs'">
+        <span x-html="icon('shopping-bag')"></span>
+        <span x-show="enquiryCount" x-cloak class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brass px-1 text-[11px] font-semibold text-white" x-text="enquiryCount"></span>
+      </a>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line bg-white lg:hidden" :aria-expanded="menuOpen" aria-controls="mobile-menu" :aria-label="menuOpen ? 'Close menu' : 'Open menu'" @click="menuOpen = !menuOpen">
+        <span x-show="!menuOpen" x-html="icon('menu')"></span>
+        <span x-show="menuOpen" x-cloak x-html="icon('x')"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- mobile menu -->
+  <div id="mobile-menu" x-show="menuOpen" x-cloak x-transition.opacity.duration.200ms class="border-t border-line bg-linen lg:hidden" @keydown.escape.window="menuOpen = false">
+    <nav class="wrap flex flex-col gap-1 py-5" aria-label="Mobile">
+      <a href="#/chairs" class="flex items-center justify-between rounded-2xl px-2 py-3 font-display text-2xl">Shop chairs <span x-html="icon('arrow-right')"></span></a>
+      <a href="#/trade" class="flex items-center justify-between rounded-2xl px-2 py-3 font-display text-2xl">Trade &amp; bulk <span x-html="icon('arrow-right')"></span></a>
+      <a href="#/showroom" class="flex items-center justify-between rounded-2xl px-2 py-3 font-display text-2xl">Showroom <span x-html="icon('arrow-right')"></span></a>
+      <a href="#/about" class="flex items-center justify-between rounded-2xl px-2 py-3 font-display text-2xl">About <span x-html="icon('arrow-right')"></span></a>
+      <a href="#/contact" class="flex items-center justify-between rounded-2xl px-2 py-3 font-display text-2xl">Contact <span x-html="icon('arrow-right')"></span></a>
+      <div role="group" aria-label="Price view" class="mt-4 flex self-start rounded-full border border-line bg-white p-1">
+        <button type="button" class="rounded-full px-5 py-2.5 text-[15px] font-medium" :class="trade ? 'text-ink' : 'bg-ink text-white'" :aria-pressed="!trade" @click="setMode('retail')">Retail prices</button>
+        <button type="button" class="rounded-full px-5 py-2.5 text-[15px] font-medium" :class="trade ? 'bg-forest text-white' : 'text-ink'" :aria-pressed="trade" @click="setMode('trade')">Trade prices</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main" x-ref="main" tabindex="-1" class="overflow-x-clip outline-none">
+
+  <!-- loading / error -->
+  <template x-if="loading">
+    <div class="wrap grid gap-5 py-16 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading chairs">
+      <div class="shimmer aspect-[4/5] rounded-3xl"></div>
+      <div class="shimmer hidden aspect-[4/5] rounded-3xl sm:block"></div>
+      <div class="shimmer hidden aspect-[4/5] rounded-3xl lg:block"></div>
+    </div>
+  </template>
+  <template x-if="!loading && loadError">
+    <div class="wrap py-24">
+      <div class="card mx-auto flex max-w-xl flex-col items-center gap-4 p-10 text-center">
+        <span class="grid size-14 place-items-center rounded-full bg-sand text-brass" x-html="icon('plug-zap', 'size-7')"></span>
+        <h1 class="font-display text-3xl">The shop is resting</h1>
+        <p class="text-muted" x-text="loadError"></p>
+        <button type="button" class="btn-primary" @click="loadData()">Try again</button>
+      </div>
+    </div>
+  </template>
+
+  <template x-if="!loading && !loadError">
+  <div>
+
+  <!-- ===================================================== HOME -->
+  <template x-if="is('home')">
+  <div>
+    <section class="wrap flex flex-wrap items-center gap-12 pb-10 pt-12 lg:pt-16">
+      <div class="flex min-w-0 flex-[1_1_440px] flex-col gap-6">
+        <span class="eyebrow" data-reveal x-text="store.tagline || 'Chairs, made to be sat in'"></span>
+        <h1 class="display text-[clamp(44px,6vw,76px)]" data-reveal>Seating for homes, cafés <em class="text-forest">and</em> offices.</h1>
+        <p class="max-w-[480px] text-lg leading-relaxed text-muted" data-reveal>Solid wood, hand-woven cane and honest upholstery. Buy one for your reading corner, or two hundred for your restaurant.</p>
+        <div class="flex flex-wrap gap-3" data-reveal>
+          <a href="#/chairs" class="btn-primary h-14 px-7 text-base">Shop all chairs <span x-html="icon('arrow-right','size-[18px]',2)"></span></a>
+          <a href="#/quote" class="btn-outline h-14 px-7 text-base">Trade &amp; bulk orders</a>
+        </div>
+        <div class="flex flex-wrap gap-7 pt-3 text-sm text-muted" data-reveal>
+          <span class="flex items-center gap-2"><span class="text-forest" x-html="icon('shield-check','size-[18px]')"></span>Solid teak and oak frames</span>
+          <span class="flex items-center gap-2"><span class="text-forest" x-html="icon('truck','size-[18px]')"></span>Delivered and assembled</span>
+          <span class="flex items-center gap-2"><span class="text-forest" x-html="icon('receipt-indian-rupee','size-[18px]')"></span>GST invoice</span>
+        </div>
+      </div>
+      <div class="relative min-w-0 flex-[1_1_460px]" data-reveal x-show="hero">
+        <div class="relative flex aspect-square items-center justify-center overflow-hidden rounded-[32px] bg-sage">
+          <div class="absolute left-[15%] top-[8%] aspect-square w-[70%] rounded-full bg-[#E9EFEA]"></div>
+          <div class="absolute inset-x-0 bottom-0 h-[26%] bg-[#CFDBD3]"></div>
+          <img class="float relative w-[82%]" :src="hero && hero.cover" :alt="hero ? hero.name : ''" width="400" height="400">
+        </div>
+        <a :href="hero && '#/chair/' + hero.slug" class="lift absolute -left-2 bottom-8 flex flex-col gap-1 rounded-[18px] bg-white px-5 py-4 shadow-[0_16px_40px_rgba(29,27,24,.14)] sm:-left-4">
+          <span class="eyebrow-muted" x-text="hero && hero.tag || 'Bestseller'"></span>
+          <span class="font-display text-xl" x-text="hero && hero.name"></span>
+          <span class="text-sm font-semibold text-forest" x-text="hero && (trade ? 'Trade ' + priceLabel(hero) + ' each · min ' + hero.moq : priceLabel(hero))"></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap flex flex-col gap-6 py-10" data-scroll>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="font-display text-[40px] tracking-[-0.02em]">Shop by room</h2>
+        <a href="#/chairs" class="text-[15px] font-semibold text-forest underline-offset-4 hover:underline">See all chairs</a>
+      </div>
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <template x-for="room in ROOMS" :key="room">
+          <a :href="'#/chairs?room=' + room" class="lift flex flex-col gap-2 overflow-hidden rounded-[22px] p-5 text-ink" :style="'background:' + ROOM_TINT[room]">
+            <img class="zoom aspect-square w-full object-contain" :src="ROOM_ART[room]" alt="" width="400" height="400" loading="lazy">
+            <span class="font-display text-[22px]" x-text="room === 'Bar' ? 'Bar stools' : room"></span>
+            <span class="text-sm text-muted" x-text="roomCount(room)"></span>
+          </a>
+        </template>
+      </div>
+    </section>
+
+    <section class="wrap grid gap-5 py-10 md:grid-cols-2" data-scroll>
+      <div class="card flex flex-col gap-4 rounded-[28px] p-8 sm:p-10">
+        <span class="eyebrow-muted">For your home</span>
+        <h3 class="font-display text-[34px] leading-[1.1]">One chair, done properly</h3>
+        <p class="leading-relaxed text-muted">Pick a chair and colour, add it to your enquiry list, and we call you back to confirm delivery and payment.</p>
+        <a href="#/chairs" class="btn-dark self-start" @click="setMode('retail')">Browse retail prices</a>
+      </div>
+      <div class="flex flex-col gap-4 rounded-[28px] bg-forest p-8 text-white sm:p-10">
+        <span class="text-[13px] font-semibold uppercase tracking-[0.14em] text-sage-ink">For your business</span>
+        <h3 class="font-display text-[34px] leading-[1.1]">Cafés, hotels and offices</h3>
+        <ul class="flex flex-col gap-2.5 text-[15px] text-sage-text">
+          <li class="flex items-center gap-2.5"><span class="text-gold" x-html="icon('check','size-[18px]',2)"></span>Tiered prices from 10 pieces</li>
+          <li class="flex items-center gap-2.5"><span class="text-gold" x-html="icon('check','size-[18px]',2)"></span>GST invoice and custom fabrics</li>
+          <li class="flex items-center gap-2.5"><span class="text-gold" x-html="icon('check','size-[18px]',2)"></span>Samples before you commit</li>
+        </ul>
+        <a href="#/quote" class="btn-light self-start">Request a wholesale quote</a>
+      </div>
+    </section>
+
+    <section class="wrap flex flex-col gap-6 pb-20 pt-10" data-scroll>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <h2 class="font-display text-[40px] tracking-[-0.02em]">Most loved</h2>
+          <span class="text-sm text-muted" x-text="trade ? 'Showing trade prices, per chair, before GST' : 'Showing retail prices, including GST'"></span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-prev class="grid size-11 place-items-center rounded-full border border-line bg-white transition hover:border-ink" aria-label="Previous chairs" x-html="icon('chevron-left')"></button>
+          <button type="button" data-next class="grid size-11 place-items-center rounded-full border border-line bg-white transition hover:border-ink" aria-label="Next chairs" x-html="icon('chevron-right')"></button>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="swiper !overflow-visible" x-init="initRow($el)">
+          <div class="swiper-wrapper">
+            <template x-for="c in featured" :key="c.id">
+              <div class="swiper-slide !h-auto">
+                <a :href="'#/chair/' + c.slug" class="lift card flex h-full flex-col overflow-hidden text-ink">
+                  <div class="relative overflow-hidden p-6" :style="'background:' + c.tint">
+                    <span class="absolute left-4 top-4 z-10 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold" x-show="c.tag" x-text="c.tag"></span>
+                    <img class="zoom aspect-square w-full object-contain" :src="c.cover" :alt="c.name" width="400" height="400" loading="lazy">
+                  </div>
+                  <div class="flex flex-col gap-1.5 px-6 pb-6 pt-5">
+                    <span class="font-display text-[22px]" x-text="c.name"></span>
+                    <span class="text-sm text-subtle" x-text="c.material_note"></span>
+                    <div class="flex flex-wrap items-baseline gap-2 pt-1.5"><span class="text-lg font-semibold" x-text="priceLabel(c)"></span><span class="text-[13px] text-subtle" x-text="priceSub(c)"></span></div>
+                  </div>
+                </a>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-ink text-[#EDE6DA]" data-scroll>
+      <div class="wrap grid gap-10 py-16 md:grid-cols-3">
+        <div class="flex flex-col gap-3">
+          <span class="text-gold" x-html="icon('trees','size-7',1.6)"></span>
+          <h3 class="font-display text-2xl text-white">Wood you can see</h3>
+          <p class="text-[15px] leading-relaxed text-[#CFC8BC]">Teak, oak and acacia frames, joined and oiled by hand. No particle board hiding under the fabric.</p>
+        </div>
+        <div class="flex flex-col gap-3">
+          <span class="text-gold" x-html="icon('ruler','size-7',1.6)"></span>
+          <h3 class="font-display text-2xl text-white">Made to your size</h3>
+          <p class="text-[15px] leading-relaxed text-[#CFC8BC]">Seat heights, fabrics and finishes can change for trade orders, with a sample before the full run.</p>
+        </div>
+        <div class="flex flex-col gap-3">
+          <span class="text-gold" x-html="icon('hand-helping','size-7',1.6)"></span>
+          <h3 class="font-display text-2xl text-white">Looked after</h3>
+          <p class="text-[15px] leading-relaxed text-[#CFC8BC]">Delivered and assembled by our own team, and repaired by us if a joint ever loosens.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <!-- ===================================================== CATALOGUE -->
+  <template x-if="is('chairs')">
+  <div>
+    <section class="wrap flex flex-col gap-3 pb-4 pt-10">
+      <nav aria-label="Breadcrumb" class="text-sm text-subtle" data-reveal><a href="#/" class="hover:text-ink hover:underline">Home</a> / <span x-text="f.room === 'All' ? 'Chairs' : f.room"></span></nav>
+      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <h1 class="display text-[clamp(40px,5vw,60px)]" x-text="f.room === 'All' ? 'All chairs' : (f.room === 'Bar' ? 'Bar stools' : f.room + ' chairs')"></h1>
+        <span class="text-[15px] text-muted"><span x-text="shown.length + (shown.length === 1 ? ' chair' : ' chairs')"></span> · <span x-text="trade ? 'trade prices per chair, before GST' : 'retail prices incl. GST'"></span></span>
+      </div>
+    </section>
+
+    <section class="wrap flex flex-wrap items-start gap-8 pb-20 pt-4">
+      <aside aria-label="Filters" class="card flex w-full flex-col gap-7 p-6 lg:sticky lg:top-24 lg:w-[272px]" data-reveal>
+        <div class="flex items-center justify-between"><span class="font-semibold">Filters</span><button type="button" class="py-2.5 text-sm text-forest underline underline-offset-4" @click="clearFilters()">Clear all</button></div>
+        <div class="flex flex-col gap-3">
+          <span class="eyebrow-muted">Room</span>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="r in ['All'].concat(ROOMS)" :key="r">
+              <button type="button" class="chip" :class="f.room === r ? 'chip-on' : 'chip-off'" :aria-pressed="f.room === r" @click="pickRoom(r)" x-text="r"></button>
+            </template>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <span class="eyebrow-muted">Material</span>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="m in ['Any'].concat(MATERIALS)" :key="m">
+              <button type="button" class="chip" :class="f.mat === m ? 'chip-on' : 'chip-off'" :aria-pressed="f.mat === m" @click="f.mat = m" x-text="m"></button>
+            </template>
+          </div>
+        </div>
+        <fieldset class="flex flex-col gap-1.5">
+          <legend class="eyebrow-muted mb-3">Price per chair</legend>
+          <template x-for="p in PRICE_BANDS" :key="p[0]">
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition-colors" :class="f.price === p[0] ? 'bg-mist' : 'hover:bg-linen'">
+              <input type="radio" name="price" class="size-4 accent-forest" :value="p[0]" x-model="f.price">
+              <span x-text="p[1]"></span>
+            </label>
+          </template>
+        </fieldset>
+        <div class="flex flex-col gap-2 rounded-2xl bg-linen p-4" x-show="!trade">
+          <b class="text-[15px] font-semibold">Buying 10 or more?</b>
+          <span class="text-sm leading-normal text-muted">Switch to Trade to see wholesale prices and minimum order sizes.</span>
+          <button type="button" class="btn-primary mt-1 min-h-10 self-start px-4 text-sm" @click="setMode('trade')">Show trade prices</button>
+        </div>
+      </aside>
+
+      <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 text-sm">
+            <template x-for="a in activeFilters" :key="a.label">
+              <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-2 font-medium text-forest" @click="a.clear()" :aria-label="'Remove filter ' + a.label"><span x-text="a.label"></span><span x-html="icon('x','size-3.5',2)"></span></button>
+            </template>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-muted">Sort
+            <select x-model="f.sort" class="rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-ink">
+              <option value="pop">Most loved</option>
+              <option value="low">Price, low to high</option>
+              <option value="high">Price, high to low</option>
+            </select>
+          </label>
+        </div>
+
+        <div x-show="!shown.length" class="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-[#C9C0B1] bg-white p-12 text-center">
+          <span class="font-display text-[26px]">No chairs match those filters</span>
+          <button type="button" class="btn-primary" @click="clearFilters()">Clear filters</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <template x-for="c in shown" :key="c.id">
+            <article class="lift card group relative flex flex-col overflow-hidden">
+              <a :href="'#/chair/' + c.slug" class="flex flex-1 flex-col text-ink">
+                <div class="relative overflow-hidden p-5" :style="'background:' + c.tint">
+                  <span class="absolute left-3.5 top-3.5 z-10 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold" x-show="c.tag" x-text="c.tag"></span>
+                  <img class="zoom aspect-square w-full object-contain" :src="c.cover" :alt="c.name" width="400" height="400" loading="lazy">
+                </div>
+                <div class="flex flex-1 flex-col gap-1.5 px-5 pb-5 pt-4">
+                  <span class="eyebrow-muted" x-text="c.room"></span>
+                  <span class="font-display text-[21px]" x-text="c.name"></span>
+                  <span class="text-sm text-subtle" x-text="c.material_note"></span>
+                  <div class="flex gap-1.5 pt-1" aria-hidden="true">
+                    <template x-for="s in c.colours" :key="s.name"><span class="size-3.5 rounded-full border border-black/10" :style="'background:' + s.hex"></span></template>
+                  </div>
+                  <div class="mt-auto flex flex-wrap items-baseline gap-2 pt-2"><span class="text-lg font-semibold" x-text="priceLabel(c)"></span><span class="text-[13px] text-subtle" x-text="priceSub(c)"></span></div>
+                </div>
+              </a>
+              <button type="button" class="absolute right-3 top-3 z-10 inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-white/90 px-3 text-xs font-semibold backdrop-blur transition" :class="inCompare(c.slug) ? 'border-forest text-forest' : 'border-transparent text-ink opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100'" :aria-pressed="inCompare(c.slug)" @click="toggleCompare(c.slug)">
+                <span x-html="icon(inCompare(c.slug) ? 'check' : 'plus','size-3.5',2)"></span><span x-text="inCompare(c.slug) ? 'Comparing' : 'Compare'"></span>
+              </button>
+            </article>
+          </template>
+        </div>
+        <a href="#/compare" x-show="compare.length >= 2" x-cloak class="btn-dark self-center">Compare <span x-text="compare.length"></span> chairs <span x-html="icon('arrow-right','size-[18px]',2)"></span></a>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <!-- ===================================================== CHAIR PAGE -->
+  <template x-if="is('chair') && !chair">
+    <div class="wrap py-24 text-center">
+      <h1 class="font-display text-4xl">We couldn't find that chair</h1>
+      <p class="mt-3 text-muted">It may have been renamed or retired.</p>
+      <a href="#/chairs" class="btn-primary mt-6">See all chairs</a>
+    </div>
+  </template>
+  <template x-if="is('chair') && chair">
+  <div>
+    <section class="wrap pt-7">
+      <nav aria-label="Breadcrumb" class="text-sm text-subtle" data-reveal><a href="#/" class="hover:text-ink hover:underline">Home</a> / <a :href="'#/chairs?room=' + chair.room" class="hover:text-ink hover:underline" x-text="chair.room"></a> / <span x-text="chair.name"></span></nav>
+    </section>
+
+    <section class="wrap flex flex-wrap items-start gap-12 pb-12 pt-6">
+      <!-- gallery -->
+      <div class="flex min-w-0 flex-[1_1_480px] flex-col gap-4 lg:sticky lg:top-24" data-reveal>
+        <div class="relative overflow-hidden rounded-[32px] transition-colors duration-500" :style="'background:' + stageBg">
+          <div id="gallery" class="swiper aspect-square" x-init="initGallery($el)">
+            <div class="swiper-wrapper">
+              <template x-for="(s, i) in slides(chair)" :key="s.key">
+                <div class="swiper-slide flex! items-center justify-center">
+                  <button type="button" class="relative flex size-full cursor-zoom-in items-center justify-center" :aria-label="'Zoom: ' + s.label" @click="zoom(i)">
+                    <img :src="s.img" :alt="s.alt" :class="s.photo || s.room ? 'absolute inset-0 size-full object-cover' : 'w-[86%]'" :width="s.w || null" :height="s.h || null">
+                  </button>
+                </div>
+              </template>
+            </div>
+            <div class="swiper-pagination !bottom-4"></div>
+          </div>
+          <span class="absolute left-5 top-5 z-10 rounded-full bg-white px-3 py-2 text-[13px] font-semibold" x-show="chair.tag" x-text="chair.tag"></span>
+          <button type="button" class="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white transition hover:scale-105" aria-label="Open full-screen zoom" @click="zoom(pv.slide)" x-html="icon('zoom-in')"></button>
+        </div>
+        <div class="grid grid-cols-3 gap-3" x-show="slides(chair).length > 1">
+          <template x-for="(s, i) in slides(chair).slice(0, 6)" :key="'t' + s.key">
+            <button type="button" class="flex flex-col items-center gap-1.5 rounded-[18px] border-2 bg-white p-2.5 text-sm font-medium transition-colors" :class="pv.slide === i ? 'border-ink' : 'border-line hover:border-[#C9C0B1]'" :aria-pressed="pv.slide === i" @click="showSlide(i)">
+              <span class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl" :style="'background:' + stageBg">
+                <img :src="s.img" alt="" :class="s.photo || s.room ? 'size-full object-cover' : 'w-[64%]'" loading="lazy">
+              </span>
+              <span x-text="s.label"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <!-- details -->
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-6">
+        <div class="flex flex-col gap-3" data-reveal>
+          <span class="eyebrow" x-text="chair.room + ' · ' + (chair.lead_time && chair.lead_time.startsWith('In stock') ? 'in stock' : 'made to order')"></span>
+          <h1 class="display text-[clamp(40px,4.5vw,56px)]" x-text="chair.name"></h1>
+          <p class="text-[17px] leading-relaxed text-muted" x-text="chair.summary"></p>
+        </div>
+
+        <div class="card flex flex-col gap-5 p-6" data-reveal>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <span class="text-[32px] font-semibold tracking-tight tabular-nums" x-text="inr(pvUnit)"></span>
+              <span class="text-sm text-subtle" x-text="trade ? 'per chair for ' + pv.qty + ', before GST' : 'including GST · free delivery in your city'"></span>
+            </div>
+            <div role="group" aria-label="Price view" class="flex rounded-full bg-linen p-1">
+              <button type="button" class="rounded-full px-4 py-2.5 text-sm font-medium transition-colors" :class="trade ? 'text-ink' : 'bg-ink text-white'" :aria-pressed="!trade" @click="setMode('retail')">Retail</button>
+              <button type="button" class="rounded-full px-4 py-2.5 text-sm font-medium transition-colors" :class="trade ? 'bg-forest text-white' : 'text-ink'" :aria-pressed="trade" @click="setMode('trade')">Trade</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5" x-show="chair.colours.length">
+            <span class="text-sm text-muted"><span x-text="chair.materials.includes('Fabric') ? 'Fabric' : 'Finish'"></span>: <b class="font-semibold text-ink" x-text="colour && colour.name"></b></span>
+            <div class="flex flex-wrap gap-2.5">
+              <template x-for="(s, i) in chair.colours" :key="s.name">
+                <button type="button" class="size-11 rounded-full border-2 bg-white p-[3px] transition" :class="pv.colour === i ? 'border-ink' : 'border-line hover:border-[#C9C0B1]'" :aria-label="s.name" :aria-pressed="pv.colour === i" @click="pv.colour = i; pv.added = false">
+                  <span class="block size-full rounded-full" :style="'background:' + s.hex"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-stretch gap-3">
+            <div class="qty">
+              <button type="button" aria-label="Fewer" @click="stepQty(-1)" :disabled="pv.qty <= (trade ? chair.moq : 1)">−</button>
+              <span aria-live="polite" x-text="pv.qty"></span>
+              <button type="button" aria-label="More" @click="stepQty(1)">+</button>
+            </div>
+            <button type="button" x-show="!trade" class="btn-primary h-[52px] flex-[1_1_200px] text-base" @click="addToEnquiry()">Add to enquiry list · <span x-text="inr(pvUnit * pv.qty)"></span></button>
+            <button type="button" x-show="trade" x-cloak class="btn-primary h-[52px] flex-[1_1_200px] text-base" @click="addToQuote(chair, pv.qty)">Request a quote · <span x-text="inr(pvUnit * pv.qty)"></span></button>
+          </div>
+          <div role="status" x-show="pv.added" x-cloak x-transition class="flex items-center gap-3 rounded-2xl bg-mist px-4 py-3.5 text-[15px] text-forest">
+            <span x-html="icon('check','size-5',2)"></span>
+            <span>Added <span x-text="pv.qty"></span><span x-show="colour"> in <span x-text="colour && colour.name"></span></span>. <a href="#/enquiry" class="font-semibold underline underline-offset-4">View your list</a></span>
+          </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-line-soft pt-4 text-sm text-muted">
+            <span class="flex items-center gap-2" x-show="chair.lead_time"><span class="text-forest" x-html="icon('clock','size-[18px]')"></span><span x-text="chair.lead_time"></span></span>
+            <span class="flex items-center gap-2"><span class="text-forest" x-html="icon('package','size-[18px]')"></span>Samples on request</span>
+            <button type="button" class="flex items-center gap-2 underline-offset-4 hover:underline" @click="toggleCompare(chair.slug)"><span class="text-forest" x-html="icon(inCompare(chair.slug) ? 'check' : 'columns-3','size-[18px]')"></span><span x-text="inCompare(chair.slug) ? 'In compare' : 'Add to compare'"></span></button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3" data-reveal>
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="font-display text-[22px] font-medium">Trade prices</h2>
+            <span class="text-sm text-subtle">Minimum <span x-text="chair.moq"></span> chairs, before GST</span>
+          </div>
+          <table class="table-soft">
+            <thead><tr><th scope="col">Quantity</th><th scope="col">Per chair</th><th scope="col" class="!text-right">Saving</th></tr></thead>
+            <tbody>
+              <template x-for="(t, i) in chair.tiers" :key="t.min">
+                <tr :class="tierOn(chair, i) && 'bg-mist'">
+                  <th scope="row" class="text-left font-medium" x-text="tierRange(chair, i)"></th>
+                  <td class="tabular-nums" x-text="inr(t.price)"></td>
+                  <td class="text-right font-semibold text-forest" x-text="saving(chair, t) + '%'"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <button type="button" x-show="!trade" class="self-start text-sm font-semibold text-forest underline underline-offset-4" @click="setMode('trade')">Switch to trade prices</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap grid gap-5 pb-14 md:grid-cols-2" data-scroll>
+      <div class="flex flex-col gap-3" x-show="Object.keys(chair.dimensions).length">
+        <h2 class="font-display text-[26px] font-medium">Dimensions</h2>
+        <table class="table-soft">
+          <thead><tr><th scope="col">Measure</th><th scope="col" class="!text-right">Size</th></tr></thead>
+          <tbody>
+            <template x-for="[k, v] in Object.entries(chair.dimensions)" :key="k">
+              <tr><th scope="row" class="text-left font-medium" x-text="k"></th><td class="text-right" x-text="v"></td></tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex flex-col gap-3" x-show="Object.keys(chair.care).length">
+        <h2 class="font-display text-[26px] font-medium">Materials and care</h2>
+        <div class="card flex flex-col gap-3.5 rounded-2xl p-5 text-[15px] leading-relaxed text-muted">
+          <template x-for="[k, v] in Object.entries(chair.care)" :key="k">
+            <span><b class="font-semibold text-ink" x-text="k + '.'"></b> <span x-text="v"></span></span>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap flex flex-col gap-6 pb-20" data-scroll>
+      <h2 class="font-display text-[32px] tracking-[-0.02em]">You might also like</h2>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <template x-for="c in related(chair)" :key="'r' + c.id">
+          <a :href="'#/chair/' + c.slug" class="lift card flex flex-col overflow-hidden text-ink">
+            <div class="overflow-hidden p-5" :style="'background:' + c.tint"><img class="zoom aspect-[4/3] w-full object-contain" :src="c.cover" :alt="c.name" loading="lazy"></div>
+            <div class="flex items-baseline justify-between gap-3 px-5 py-4"><span class="font-display text-xl" x-text="c.name"></span><span class="font-semibold" x-text="priceLabel(c)"></span></div>
+          </a>
+        </template>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <!-- ===================================================== COMPARE -->
+  <template x-if="is('compare')">
+  <div class="wrap pb-20 pt-10">
+    <div class="flex flex-col gap-3" data-reveal>
+      <nav aria-label="Breadcrumb" class="text-sm text-subtle"><a href="#/chairs" class="hover:text-ink hover:underline">Chairs</a> / Compare</nav>
+      <h1 class="display text-[clamp(40px,5vw,60px)]">Compare chairs</h1>
+      <p class="text-muted">Side by side, up to three at a time. <span x-text="trade ? 'Trade prices are per chair, before GST.' : 'Retail prices include GST.'"></span></p>
+    </div>
+    <div x-show="!compared.length" class="mt-8 flex flex-col items-center gap-4 rounded-3xl border border-dashed border-[#C9C0B1] bg-white p-12 text-center" data-reveal>
+      <span class="font-display text-[26px]">Nothing to compare yet</span>
+      <p class="max-w-md text-muted">Tap Compare on any chair in the catalogue to add it here.</p>
+      <a href="#/chairs" class="btn-primary">Browse chairs</a>
+    </div>
+    <div x-show="compared.length" class="mt-8 overflow-x-auto" data-reveal>
+      <table class="table-soft min-w-[640px] table-fixed">
+        <thead>
+          <tr>
+            <th scope="col" class="w-44"><span class="sr-only">Detail</span></th>
+            <template x-for="c in compared" :key="'h' + c.id">
+              <th scope="col" class="align-top !font-normal">
+                <div class="flex flex-col gap-2">
+                  <a :href="'#/chair/' + c.slug" class="block rounded-2xl p-3" :style="'background:' + c.tint"><img :src="c.cover" :alt="c.name" class="mx-auto aspect-square w-3/4 object-contain"></a>
+                  <a :href="'#/chair/' + c.slug" class="font-display text-xl font-normal text-ink" x-text="c.name"></a>
+                  <button type="button" class="self-start text-sm text-subtle underline underline-offset-4" @click="toggleCompare(c.slug)">Remove</button>
+                </div>
+              </th>
+            </template>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" class="text-left font-medium">Price</th><template x-for="c in compared" :key="'p' + c.id"><td><b class="font-semibold" x-text="priceLabel(c)"></b> <span class="text-sm text-subtle" x-text="priceSub(c)"></span></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Retail price</th><template x-for="c in compared" :key="'rp' + c.id"><td x-text="inr(c.retail_price)"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Best trade price</th><template x-for="c in compared" :key="'bt' + c.id"><td x-text="inr(c.tiers[c.tiers.length - 1].price) + ' from ' + c.tiers[c.tiers.length - 1].min"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Minimum trade order</th><template x-for="c in compared" :key="'m' + c.id"><td x-text="c.moq + ' chairs'"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Room</th><template x-for="c in compared" :key="'ro' + c.id"><td x-text="c.room"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Materials</th><template x-for="c in compared" :key="'ma' + c.id"><td x-text="c.material_note"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Colours</th><template x-for="c in compared" :key="'co' + c.id"><td x-text="c.colours.map(x => x.name).join(', ')"></td></template></tr>
+          <tr><th scope="row" class="text-left font-medium">Lead time</th><template x-for="c in compared" :key="'lt' + c.id"><td x-text="c.lead_time"></td></template></tr>
+          <template x-for="k in compareRows" :key="'d' + k">
+            <tr><th scope="row" class="text-left font-medium" x-text="k"></th><template x-for="c in compared" :key="k + c.id"><td x-text="c.dimensions[k] || '–'"></td></template></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </template>
+
+  <!-- ===================================================== ENQUIRY LIST (retail) -->
+  <template x-if="is('enquiry')">
+  <div class="wrap pb-20 pt-10">
+    <div class="flex max-w-2xl flex-col gap-3" data-reveal>
+      <span class="eyebrow">Retail</span>
+      <h1 class="display text-[clamp(40px,5vw,60px)]">Your enquiry list</h1>
+      <p class="text-[17px] leading-relaxed text-muted">Send us your list and we'll call you to confirm colours, delivery and payment. Nothing is charged online.</p>
+    </div>
+    <div x-show="!enquiryLines.length" class="mt-8 flex flex-col items-center gap-4 rounded-3xl border border-dashed border-[#C9C0B1] bg-white p-12 text-center" data-reveal>
+      <span class="grid size-14 place-items-center rounded-full bg-sand text-brass" x-html="icon('shopping-bag','size-7')"></span>
+      <span class="font-display text-[26px]">Your list is empty</span>
+      <a href="#/chairs" class="btn-primary">Browse chairs</a>
+    </div>
+    <div x-show="enquiryLines.length" class="mt-8 flex flex-wrap items-start gap-8">
+      <div class="flex min-w-0 flex-[999_1_520px] flex-col gap-4" data-reveal>
+        <template x-for="l in enquiryLines" :key="l.slug + l.colour">
+          <div class="card flex flex-wrap items-center gap-4 rounded-[22px] p-4">
+            <a :href="'#/chair/' + l.slug + (l.colour ? '?colour=' + encodeURIComponent(l.colour) : '')" class="grid size-24 flex-none place-items-center rounded-2xl" :style="'background:' + l.c.tint"><img :src="l.c.cover" alt="" class="w-4/5"></a>
+            <div class="flex min-w-0 flex-[1_1_160px] flex-col gap-1">
+              <a :href="'#/chair/' + l.slug" class="font-display text-xl text-ink" x-text="l.c.name"></a>
+              <span class="text-sm text-subtle"><span x-text="l.colour"></span><span x-show="l.colour"> · </span><span x-text="inr(l.each)"></span> each</span>
+            </div>
+            <div class="qty">
+              <button type="button" :aria-label="'Fewer ' + l.c.name" @click="enquiryQty(l.i, -1)" :disabled="l.qty <= 1">−</button>
+              <span x-text="l.qty"></span>
+              <button type="button" :aria-label="'More ' + l.c.name" @click="enquiryQty(l.i, 1)">+</button>
+            </div>
+            <span class="w-24 text-right font-semibold tabular-nums" x-text="inr(l.sum)"></span>
+            <button type="button" class="grid size-11 place-items-center rounded-full bg-linen transition hover:bg-sand" :aria-label="'Remove ' + l.c.name" @click="enquiryRemove(l.i)" x-html="icon('trash-2','size-[18px]')"></button>
+          </div>
+        </template>
+        <p x-show="enquiryCount >= 10" class="rounded-2xl bg-mist px-4 py-3 text-[15px] text-forest">Buying <span x-text="enquiryCount"></span> chairs? <button type="button" class="font-semibold underline underline-offset-4" @click="enquiryLines.forEach(l => { const f = quote.lines.find(x => x.slug === l.slug); if (!f) quote.lines.push({ slug: l.slug, qty: Math.max(l.qty, l.c.moq) }) }); setMode('trade'); go('/quote')">Ask for a trade quote instead</button>, it's usually cheaper.</p>
+      </div>
+
+      <form class="flex flex-[1_1_340px] flex-col gap-5 rounded-[28px] bg-white p-7 shadow-[0_1px_0_#E2DBCF] ring-1 ring-line" novalidate @submit.prevent="sendEnquiry()" data-reveal>
+        <div class="flex items-baseline justify-between gap-3 border-b border-line-soft pb-4">
+          <span class="text-muted"><span x-text="enquiryCount + (enquiryCount === 1 ? ' chair' : ' chairs')"></span>, estimate</span>
+          <span class="font-display text-3xl tabular-nums" x-text="inr(enquiryTotal)"></span>
+        </div>
+        <label class="field-label">Your name<input class="field" type="text" autocomplete="name" x-model="enq.name" :aria-invalid="!!enq.errors.name"><span class="field-error" x-show="enq.errors.name" x-text="enq.errors.name"></span></label>
+        <label class="field-label">Phone<input class="field" type="tel" autocomplete="tel" placeholder="+91" x-model="enq.phone" :aria-invalid="!!enq.errors.phone"><span class="field-error" x-show="enq.errors.phone" x-text="enq.errors.phone"></span></label>
+        <label class="field-label">Email (optional)<input class="field" type="email" autocomplete="email" x-model="enq.email" :aria-invalid="!!enq.errors.email"><span class="field-error" x-show="enq.errors.email" x-text="enq.errors.email"></span></label>
+        <label class="field-label">City<input class="field" type="text" autocomplete="address-level2" x-model="enq.city" :aria-invalid="!!enq.errors.city"><span class="field-error" x-show="enq.errors.city" x-text="enq.errors.city"></span></label>
+        <label class="field-label">Anything else? (optional)<textarea class="field" rows="3" placeholder="Best time to call, floor, lift access" x-model="enq.notes"></textarea></label>
+        <p role="alert" class="field-error" x-show="enq.sendError" x-text="enq.sendError"></p>
+        <button type="submit" class="btn-primary h-14 text-base" :disabled="enq.sending"><span x-text="enq.sending ? 'Sending…' : 'Send my enquiry'"></span></button>
+        <span class="text-[13px] leading-normal text-subtle">Prices include GST. Delivery is free in your city; we confirm the final amount on the call.</span>
+      </form>
+    </div>
+  </div>
+  </template>
+
+  <template x-if="is('enquirySent')">
+  <div class="wrap py-20">
+    <div class="card mx-auto flex max-w-2xl flex-col items-start gap-5 rounded-[28px] p-10" data-reveal>
+      <span class="grid size-16 place-items-center rounded-full bg-sage text-forest" x-html="icon('check','size-8',2)"></span>
+      <h1 class="font-display text-[40px] leading-[1.05]">Enquiry sent</h1>
+      <p class="text-[17px] leading-relaxed text-muted"><span x-show="lastRef">Your reference is <b class="text-ink" x-text="lastRef"></b>. </span>We'll call you to confirm colours, delivery and payment.</p>
+      <div class="flex flex-wrap gap-3"><a href="#/chairs" class="btn-primary">Keep browsing</a><a href="#/" class="btn-ghost">Back to home</a></div>
+    </div>
+  </div>
+  </template>
+
+  <!-- ===================================================== TRADE PROGRAMME -->
+  <template x-if="is('trade')">
+  <div>
+    <section class="bg-forest text-white">
+      <div class="wrap flex flex-wrap items-center gap-12 py-16 lg:py-20">
+        <div class="flex min-w-0 flex-[1_1_440px] flex-col gap-6">
+          <span class="text-[13px] font-semibold uppercase tracking-[0.14em] text-sage-ink" data-reveal>Trade programme</span>
+          <h1 class="display text-[clamp(42px,5.5vw,68px)]" data-reveal>Seating for cafés, hotels and offices.</h1>
+          <p class="max-w-[520px] text-lg leading-relaxed text-sage-text" data-reveal>Tiered prices from 10 chairs, GST invoices, custom fabrics and a sample before you commit to the full order.</p>
+          <div class="flex flex-wrap gap-3" data-reveal>
+            <a href="#/quote" class="btn-light h-14 px-7 text-base">Request a wholesale quote</a>
+            <a href="#/chairs" class="btn h-14 border border-white/40 px-7 text-base text-white hover:bg-white/10" @click="setMode('trade')">See trade prices</a>
+          </div>
+        </div>
+        <div class="grid min-w-0 flex-[1_1_380px] grid-cols-2 gap-4" data-reveal>
+          <div class="rounded-3xl bg-white/10 p-6"><span class="font-display text-5xl">10+</span><p class="mt-2 text-sage-text">chairs unlock trade prices</p></div>
+          <div class="rounded-3xl bg-white/10 p-6"><span class="font-display text-5xl">32%</span><p class="mt-2 text-sage-text">largest tier saving, sample prices</p></div>
+          <div class="rounded-3xl bg-white/10 p-6"><span class="font-display text-5xl">25+</span><p class="mt-2 text-sage-text">chairs can use your own fabric</p></div>
+          <div class="rounded-3xl bg-white/10 p-6"><span class="font-display text-5xl">1</span><p class="mt-2 text-sage-text">sample chair before the full run</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap flex flex-col gap-8 py-16" data-scroll>
+      <h2 class="font-display text-[40px] tracking-[-0.02em]">How a trade order works</h2>
+      <ol class="grid gap-5 md:grid-cols-4">
+        <template x-for="(s, i) in [['Pick chairs','Choose chairs and quantities, and send a quote request in three short steps.'],['Get a written quote','We reply with prices, GST, delivery and lead time, and can send fabric swatches.'],['Approve a sample','One finished chair to sit in before we make the full order.'],['Delivery and fitting','Our team delivers, assembles and clears the packing.']]" :key="i">
+          <li class="card flex flex-col gap-3 p-6"><span class="grid size-10 place-items-center rounded-full bg-sage font-semibold text-forest" x-text="i + 1"></span><b class="text-lg font-semibold" x-text="s[0]"></b><span class="text-[15px] leading-relaxed text-muted" x-text="s[1]"></span></li>
+        </template>
+      </ol>
+    </section>
+    <section class="wrap flex flex-col gap-6 pb-20" data-scroll>
+      <div class="flex flex-wrap items-end justify-between gap-4"><h2 class="font-display text-[32px] tracking-[-0.02em]">Trade price list</h2><span class="text-sm text-subtle">Per chair, before GST. Sample prices.</span></div>
+      <div class="overflow-x-auto">
+        <table class="table-soft min-w-[680px]">
+          <thead><tr><th scope="col">Chair</th><th scope="col">Minimum</th><th scope="col">From</th><th scope="col">Best price</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <template x-for="c in chairs" :key="'tp' + c.id">
+              <tr>
+                <th scope="row" class="text-left font-medium"><a :href="'#/chair/' + c.slug" class="flex items-center gap-3 text-ink hover:underline"><span class="grid size-11 flex-none place-items-center rounded-xl" :style="'background:' + c.tint"><img :src="c.cover" alt="" class="w-4/5"></span><span x-text="c.name"></span></a></th>
+                <td x-text="c.moq"></td>
+                <td class="tabular-nums" x-text="inr(c.tiers[0].price)"></td>
+                <td class="tabular-nums"><span x-text="inr(c.tiers[c.tiers.length - 1].price)"></span> <span class="text-sm text-subtle" x-text="'from ' + c.tiers[c.tiers.length - 1].min"></span></td>
+                <td class="text-right"><button type="button" class="text-sm font-semibold text-forest underline underline-offset-4" @click="addToQuote(c, c.moq)">Add to quote</button></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <!-- ===================================================== WHOLESALE QUOTE -->
+  <template x-if="is('quote')">
+  <div>
+    <section id="quote-top" class="wrap flex scroll-mt-24 flex-col gap-6 pb-4 pt-10">
+      <div class="flex max-w-[720px] flex-col gap-2.5" data-reveal>
+        <span class="eyebrow">Trade &amp; bulk orders</span>
+        <h1 class="display text-[clamp(38px,5vw,56px)]">Get a wholesale quote</h1>
+        <p class="text-[17px] leading-relaxed text-muted">Three short steps. You'll get a written quote with GST, delivery and lead time.</p>
+      </div>
+      <ol aria-label="Progress" class="flex flex-wrap gap-2" data-reveal>
+        <template x-for="(label, i) in ['Chairs', 'Business', 'Delivery']" :key="label">
+          <li class="flex flex-[1_1_180px] flex-col gap-2" :aria-current="quote.step === i + 1 ? 'step' : null">
+            <span class="h-1 rounded-full transition-colors duration-500" :class="quote.step > i ? 'bg-forest' : 'bg-[#DDD5C8]'"></span>
+            <span class="text-sm font-medium" :class="quote.step > i ? 'text-ink' : 'text-subtle'" x-text="(i + 1) + '. ' + label"></span>
+          </li>
+        </template>
+      </ol>
+    </section>
+
+    <section class="wrap flex flex-wrap items-start gap-8 pb-20 pt-4">
+      <form class="card flex min-w-0 flex-[999_1_560px] flex-col gap-6 rounded-[28px] p-6 sm:p-8" novalidate @submit.prevent="quoteNext()" data-reveal>
+        <!-- step 1 -->
+        <div x-show="quote.step === 1" class="flex flex-col gap-5">
+          <h2 class="font-display text-[28px] font-medium">Which chairs, and how many?</h2>
+          <template x-for="l in quoteLines" :key="l.slug">
+            <div class="flex flex-wrap items-center gap-4 rounded-[20px] border border-line-soft p-4">
+              <span class="grid size-[88px] flex-none place-items-center rounded-2xl" :style="'background:' + l.c.tint"><img :src="l.c.cover" alt="" class="w-4/5"></span>
+              <div class="flex min-w-0 flex-[1_1_180px] flex-col gap-1">
+                <span class="font-display text-xl" x-text="l.c.name"></span>
+                <span class="text-sm text-subtle"><span x-text="inr(l.each)"></span> each at this quantity · min <span x-text="l.c.moq"></span></span>
+              </div>
+              <div class="qty">
+                <button type="button" :aria-label="'Fewer ' + l.c.name" @click="quoteQty(l.i, -1)" :disabled="l.qty <= l.c.moq">−</button>
+                <input type="number" inputmode="numeric" class="w-16 border-0 bg-transparent text-center font-semibold tabular-nums [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none" :min="l.c.moq" :value="l.qty" :aria-label="'Quantity of ' + l.c.name" @change="quoteSetQty(l.i, $event.target.value)">
+                <button type="button" :aria-label="'More ' + l.c.name" @click="quoteQty(l.i, 1)">+</button>
+              </div>
+              <button type="button" class="grid size-11 place-items-center rounded-full bg-linen transition hover:bg-sand" :aria-label="'Remove ' + l.c.name" @click="quoteRemove(l.i)" x-html="icon('x','size-[18px]')"></button>
+            </div>
+          </template>
+          <p class="field-error" x-show="quote.errors.lines" x-text="quote.errors.lines"></p>
+          <div class="flex flex-col gap-2.5" x-show="quoteAddable.length">
+            <span class="text-sm text-muted" x-text="quoteLines.length ? 'Add another chair' : 'Add a chair to start'"></span>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="c in quoteAddable" :key="'a' + c.id">
+                <button type="button" class="chip border-dashed border-[#B9AE9C] bg-white hover:border-ink" @click="quoteAdd(c)">+ <span x-text="c.name"></span></button>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 2 -->
+        <div x-show="quote.step === 2" x-cloak class="flex flex-col gap-5">
+          <h2 class="font-display text-[28px] font-medium">About your business</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="field-label">Business name<input class="field" type="text" autocomplete="organization" placeholder="Blue Door Café" x-model="quote.business" :aria-invalid="!!quote.errors.business"><span class="field-error" x-show="quote.errors.business" x-text="quote.errors.business"></span></label>
+            <label class="field-label">Your name<input class="field" type="text" autocomplete="name" x-model="quote.contact_name" :aria-invalid="!!quote.errors.contact_name"><span class="field-error" x-show="quote.errors.contact_name" x-text="quote.errors.contact_name"></span></label>
+            <label class="field-label">Phone<input class="field" type="tel" autocomplete="tel" placeholder="+91" x-model="quote.phone" :aria-invalid="!!quote.errors.phone"><span class="field-error" x-show="quote.errors.phone" x-text="quote.errors.phone"></span></label>
+            <label class="field-label">Email (optional)<input class="field" type="email" autocomplete="email" x-model="quote.email" :aria-invalid="!!quote.errors.email"><span class="field-error" x-show="quote.errors.email" x-text="quote.errors.email"></span></label>
+            <label class="field-label">GSTIN (optional)<input class="field uppercase" type="text" maxlength="15" placeholder="15 characters" x-model="quote.gstin" :aria-invalid="!!quote.errors.gstin"><span class="field-error" x-show="quote.errors.gstin" x-text="quote.errors.gstin"></span></label>
+          </div>
+          <fieldset class="flex flex-col gap-2.5">
+            <legend class="mb-2.5 text-sm font-medium">What are the chairs for?</legend>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="k in PROJECTS" :key="k">
+                <button type="button" class="chip" :class="quote.project_type === k ? 'chip-on' : 'chip-off'" :aria-pressed="quote.project_type === k" @click="quote.project_type = k" x-text="k"></button>
+              </template>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- step 3 -->
+        <div x-show="quote.step === 3" x-cloak class="flex flex-col gap-5">
+          <h2 class="font-display text-[28px] font-medium">Delivery and details</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="field-label">Delivery city<input class="field" type="text" autocomplete="address-level2" placeholder="Hyderabad" x-model="quote.city" :aria-invalid="!!quote.errors.city"><span class="field-error" x-show="quote.errors.city" x-text="quote.errors.city"></span></label>
+            <label class="field-label">Needed by (optional)<input class="field" type="date" x-model="quote.needed_by"></label>
+          </div>
+          <fieldset class="flex flex-col gap-2.5">
+            <legend class="mb-2.5 text-sm font-medium">Using your own fabric?</legend>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="chip" :class="!quote.own_fabric ? 'chip-on' : 'chip-off'" :aria-pressed="!quote.own_fabric" @click="quote.own_fabric = false">No, use yours</button>
+              <button type="button" class="chip" :class="quote.own_fabric ? 'chip-on' : 'chip-off'" :aria-pressed="quote.own_fabric" @click="quote.own_fabric = true">Yes, my own fabric</button>
+            </div>
+          </fieldset>
+          <label class="field-label">Anything else we should know?<textarea class="field" rows="4" placeholder="Floor plan, colours, samples needed, site access" x-model="quote.notes"></textarea></label>
+        </div>
+
+        <p role="alert" class="field-error" x-show="quote.sendError" x-text="quote.sendError"></p>
+        <div class="flex flex-wrap justify-between gap-3 border-t border-line-soft pt-5">
+          <button type="button" class="btn px-1 font-medium" :class="quote.step === 1 && 'invisible'" @click="quoteBack()"><span x-html="icon('arrow-left','size-[18px]')"></span>Back</button>
+          <button type="submit" class="btn-primary h-14 px-7 text-base" :disabled="quote.sending"><span x-text="quote.sending ? 'Sending…' : (quote.step === 3 ? 'Send quote request' : 'Continue')"></span></button>
+        </div>
+      </form>
+
+      <aside aria-label="Quote summary" class="flex w-full flex-col gap-4 rounded-[28px] bg-forest p-7 text-white lg:sticky lg:top-24 lg:w-[340px]" data-reveal>
+        <span class="text-[13px] font-semibold uppercase tracking-[0.14em] text-sage-ink">Your quote so far</span>
+        <div class="flex flex-col gap-3">
+          <template x-for="l in quoteLines" :key="'s' + l.slug">
+            <div class="flex justify-between gap-3 text-[15px]"><span><span x-text="l.qty"></span> × <span x-text="l.c.name"></span></span><span class="whitespace-nowrap font-semibold tabular-nums" x-text="inr(l.sum)"></span></div>
+          </template>
+          <span x-show="!quoteLines.length" class="text-[15px] text-sage-text">No chairs added yet.</span>
+        </div>
+        <div class="h-px bg-white/20"></div>
+        <div class="flex items-baseline justify-between gap-3"><span class="text-[15px] text-sage-text"><span x-text="quoteCount + (quoteCount === 1 ? ' chair' : ' chairs')"></span>, estimate</span><span class="font-display text-3xl tabular-nums" x-text="inr(quoteTotal)"></span></div>
+        <span class="text-[13px] leading-normal text-sage-ink">Before GST and delivery. Your written quote confirms the final price.</span>
+      </aside>
+    </section>
+  </div>
+  </template>
+
+  <template x-if="is('quoteSent')">
+  <div class="wrap py-20">
+    <div class="card mx-auto flex max-w-2xl flex-col items-start gap-5 rounded-[28px] p-10" data-reveal>
+      <span class="grid size-16 place-items-center rounded-full bg-sage text-forest" x-html="icon('check','size-8',2)"></span>
+      <h1 class="font-display text-[40px] leading-[1.05]">Quote request sent</h1>
+      <p class="text-[17px] leading-relaxed text-muted"><span x-show="lastRef">Your reference is <b class="text-ink" x-text="lastRef"></b>. </span>We'll send a written quote with GST, delivery and lead time, and can send fabric samples first.</p>
+      <div class="flex flex-wrap gap-3"><a href="#/chairs" class="btn-primary">Keep browsing</a><a href="#/quote" class="btn-outline">Start another quote</a></div>
+    </div>
+  </div>
+  </template>
+
+  <!-- ===================================================== ABOUT -->
+  <template x-if="is('about')">
+  <div>
+    <section class="wrap grid items-center gap-12 py-16 lg:grid-cols-2">
+      <div class="flex flex-col gap-6">
+        <span class="eyebrow" data-reveal>About us</span>
+        <h1 class="display text-[clamp(42px,5.5vw,68px)]" data-reveal>A small workshop that only makes chairs.</h1>
+        <p class="text-lg leading-relaxed text-muted" data-reveal>Kursi means chair. We started by repairing old teak chairs and now design our own, for living rooms and for the cafés and offices that want them by the dozen.</p>
+        <p class="leading-relaxed text-muted" data-reveal>Every frame is cut, joined and finished in our workshop, and every order is delivered by the people who made it.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-4" data-reveal>
+        <div class="flex aspect-square items-center justify-center rounded-[28px] bg-sand"><img src="img/chairs/kaya-cane/0-hero.webp" alt="Kaya cane armchair" class="w-[86%]" width="900" height="900" loading="lazy"></div>
+        <div class="mt-10 flex aspect-square items-center justify-center rounded-[28px] bg-sage"><img src="img/chairs/aaram-lounge/0-hero.webp" alt="Aaram lounge chair" class="w-[86%]" width="900" height="900" loading="lazy"></div>
+        <div class="-mt-6 flex aspect-square items-center justify-center rounded-[28px] bg-[#E6E8EA]"><img src="img/chairs/ojas-task/0-hero.webp" alt="Ojas task chair" class="w-[86%]" width="900" height="900" loading="lazy"></div>
+        <div class="mt-4 flex aspect-square items-center justify-center rounded-[28px] bg-[#F1E2D9]"><img src="img/chairs/mira-bar/0-hero.webp" alt="Mira bar stool" class="w-[86%]" width="900" height="900" loading="lazy"></div>
+      </div>
+    </section>
+    <section class="border-t border-line bg-white" data-scroll>
+      <div class="wrap grid gap-10 py-16 md:grid-cols-3">
+        <div class="flex flex-col gap-2"><span class="font-display text-2xl">Honest materials</span><p class="text-muted">Solid wood, real cane, natural fabrics. We tell you what's inside.</p></div>
+        <div class="flex flex-col gap-2"><span class="font-display text-2xl">Made to last</span><p class="text-muted">Joints that can be tightened and seats that can be re-covered.</p></div>
+        <div class="flex flex-col gap-2"><span class="font-display text-2xl">Fair to trade</span><p class="text-muted">Clear tiered prices, GST invoices and a sample before every big order.</p></div>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <!-- ===================================================== SHOWROOM -->
+  <template x-if="is('showroom')">
+  <div class="wrap pb-20 pt-12">
+    <div class="flex max-w-2xl flex-col gap-3" data-reveal>
+      <span class="eyebrow">Visit us</span>
+      <h1 class="display text-[clamp(40px,5vw,60px)]">Sit before you buy</h1>
+      <p class="text-[17px] leading-relaxed text-muted">Every chair in the catalogue is on the floor to try, with fabric and wood samples to take home.</p>
+    </div>
+    <div class="mt-10 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div class="relative min-h-[320px] overflow-hidden rounded-[28px] bg-sand" data-reveal>
+        <img src="img/chairs/kaya-cane/0-room.webp" alt="Kaya cane armchair in a living room with a floor lamp and a plant" class="absolute inset-0 size-full object-cover" width="1100" height="880" loading="lazy">
+      </div>
+      <div class="card flex flex-col gap-5 rounded-[28px] p-7" data-reveal>
+        <div class="flex gap-4" x-show="store.hours"><span class="text-forest" x-html="icon('clock','size-6')"></span><div class="flex flex-col gap-1"><b class="font-semibold">Opening hours</b><span class="text-muted" x-text="store.hours"></span></div></div>
+        <div class="flex flex-wrap gap-3 pt-2"><a href="#/contact" class="btn-primary">Book a visit</a></div>
+      </div>
+    </div>
+  </div>
+  </template>
+
+  <!-- ===================================================== CONTACT -->
+  <template x-if="is('contact')">
+  <div class="wrap flex flex-wrap items-start gap-10 pb-20 pt-12">
+    <div class="flex min-w-0 flex-[1_1_360px] flex-col gap-5" data-reveal>
+      <span class="eyebrow">Contact</span>
+      <h1 class="display text-[clamp(40px,5vw,60px)]">Talk to us</h1>
+      <p class="text-[17px] leading-relaxed text-muted">Questions about a chair, an order you've placed, or a visit to the showroom. We reply within one working day.</p>
+    </div>
+    <div class="flex-[1_1_440px]" data-reveal>
+      <div x-show="contact.sent" class="card flex flex-col items-start gap-4 rounded-[28px] p-8">
+        <span class="grid size-14 place-items-center rounded-full bg-sage text-forest" x-html="icon('check','size-7',2)"></span>
+        <h2 class="font-display text-3xl">Message sent</h2>
+        <p class="text-muted">Thank you. We'll get back to you within one working day.</p>
+        <button type="button" class="btn-ghost" @click="contact.sent = false">Send another message</button>
+      </div>
+      <form x-show="!contact.sent" class="card flex flex-col gap-5 rounded-[28px] p-7 sm:p-8" novalidate @submit.prevent="sendContact()">
+        <fieldset class="flex flex-col gap-2.5">
+          <legend class="mb-2.5 text-sm font-medium">What's it about?</legend>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="t in ['Retail order', 'Trade order', 'Showroom visit', 'Something else']" :key="t">
+              <button type="button" class="chip" :class="contact.topic === t ? 'chip-on' : 'chip-off'" :aria-pressed="contact.topic === t" @click="contact.topic = t" x-text="t"></button>
+            </template>
+          </div>
+        </fieldset>
+        <label class="field-label">Your name<input class="field" type="text" autocomplete="name" x-model="contact.name" :aria-invalid="!!contact.errors.name"><span class="field-error" x-show="contact.errors.name" x-text="contact.errors.name"></span></label>
+        <label class="field-label">Phone or email<input class="field" type="text" autocomplete="email" x-model="contact.contact" :aria-invalid="!!contact.errors.contact"><span class="field-error" x-show="contact.errors.contact" x-text="contact.errors.contact"></span></label>
+        <label class="field-label">Message<textarea class="field" rows="5" x-model="contact.message" :aria-invalid="!!contact.errors.message"></textarea><span class="field-error" x-show="contact.errors.message" x-text="contact.errors.message"></span></label>
+        <p role="alert" class="field-error" x-show="contact.sendError" x-text="contact.sendError"></p>
+        <button type="submit" class="btn-primary h-14 self-start px-8 text-base" :disabled="contact.sending"><span x-text="contact.sending ? 'Sending…' : 'Send message'"></span></button>
+      </form>
+    </div>
+  </div>
+  </template>
+
+  <!-- ===================================================== 404 -->
+  <template x-if="is('notFound')">
+    <div class="wrap py-24 text-center">
+      <h1 class="font-display text-5xl">This page has no chair</h1>
+      <p class="mt-3 text-muted">The link may be old. Try the catalogue instead.</p>
+      <a href="#/chairs" class="btn-primary mt-6">See all chairs</a>
+    </div>
+  </template>
+
+  </div>
+  </template>
+</main>
+
+<!-- ============ footer ============ -->
+<footer class="bg-ink text-[#CFC8BC]">
+  <div class="wrap flex flex-wrap justify-between gap-10 py-12">
+    <div class="flex max-w-xs flex-col gap-3">
+      <span class="font-display text-[26px] text-white" x-text="store.name || 'Kursi & Co.'"></span>
+      <span class="text-sm leading-relaxed" x-show="store.hours" x-text="store.hours"></span>
+    </div>
+    <div class="flex flex-wrap gap-12 text-sm">
+      <div class="flex flex-col gap-2.5"><b class="font-semibold text-white">Shop</b><a href="#/chairs" class="hover:text-white">All chairs</a><a href="#/chairs?room=Lounge" class="hover:text-white">Lounge</a><a href="#/chairs?room=Dining" class="hover:text-white">Dining</a><a href="#/compare" class="hover:text-white">Compare</a></div>
+      <div class="flex flex-col gap-2.5"><b class="font-semibold text-white">Trade</b><a href="#/trade" class="hover:text-white">Trade programme</a><a href="#/quote" class="hover:text-white">Wholesale quote</a></div>
+      <div class="flex flex-col gap-2.5"><b class="font-semibold text-white">Company</b><a href="#/about" class="hover:text-white">About</a><a href="#/showroom" class="hover:text-white">Showroom</a><a href="#/contact" class="hover:text-white">Contact</a></div>
+    </div>
+  </div>
+  <div class="wrap border-t border-white/10 py-5 text-xs text-[#9A9184]">© <span x-text="year"></span> <span x-text="store.name || 'Kursi & Co.'"></span>. Prices in Indian rupees.</div>
+</footer>
+
+<!-- toast -->
+<div role="status" aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+  <div x-show="toast" x-cloak x-transition.opacity.duration.250ms class="rounded-full bg-ink px-5 py-3 text-sm font-medium text-white shadow-[0_12px_32px_rgba(29,27,24,.3)]" x-text="toast"></div>
+</div>
+</body>
+</html>
